@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="XAUUSD trading analysis dashboard and alert tracker.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="styles.css">
+<title>Gold Monitor</title>
+</head>
+<body>
+<header class="top">
+ <div><div class="eyebrow">XAUUSD • TRADING ASSISTANT</div><h1>Gold Monitor</h1></div>
+ <span class="pill">PWA • DEMO</span>
+</header>
+<main>
+ <section class="card">
+  <div class="head"><h2>Install application</h2><span id="connection" class="muted">Checking connection…</span></div>
+  <p class="sub">Install this dashboard on your Android home screen for an app-like experience.</p>
+  <button id="installBtn" class="primary" hidden>Install Gold Monitor</button>
+  <p id="installHelp" class="hint">If the install button is unavailable: open this site in Chrome → menu ⋮ → Add to Home screen / Install app.</p>
+ </section>
+ <section class="card">
+  <div class="head"><h2>Daily Bias</h2><span id="today" class="muted"></span></div>
+  <div class="bias">NEUTRAL</div>
+  <p class="sub">Waiting for connected market data and validated strategy calculations.</p>
+  <div class="two">
+   <div class="tile"><small>Daily structure</small><b>Not calculated</b></div>
+   <div class="tile"><small>Weekly structure</small><b>Not calculated</b></div>
+  </div>
+ </section>
+ <section class="card">
+  <div class="head"><h2>Trading sessions · PKT</h2><span class="muted">Session monitor</span></div>
+  <div class="line"><div><b>Asia session</b><small>Range formation</small></div><span class="tag">Watch</span></div>
+  <div class="line"><div><b>London Kill Zone</b><small>Liquidity / expansion</small></div><span class="tag">Watch</span></div>
+  <div class="line"><div><b>New York Kill Zone</b><small>Liquidity / entry watch</small></div><span class="tag">Watch</span></div>
+  <div class="line"><div><b>London Close</b><small>Retracement / reversal</small></div><span class="tag">Watch</span></div>
+  <p class="hint">Exact session status and DST-adjusted times will be activated with the session engine.</p>
+ </section>
+ <section class="card">
+  <div class="head"><h2>Signal types</h2><span class="muted">Select alerts</span></div>
+  <div class="chips">
+   <label><input type="checkbox" checked> Scalping</label>
+   <label><input type="checkbox" checked> Day trading</label>
+   <label><input type="checkbox" checked> Swing / Long</label>
+   <label><input type="checkbox" checked> HTF reversal</label>
+   <label><input type="checkbox" checked> Re-entry</label>
+  </div>
+ </section>
+ <section class="card">
+  <div class="head"><h2>Notification settings</h2><span class="muted">On / Off</span></div>
+  <div class="line"><div><b>All notifications</b><small>Master switch</small></div><label class="switch"><input id="master" type="checkbox" checked><i></i></label></div>
+  <div class="line"><div><b>Zone reached</b><small>HTF OB / FVG touched</small></div><label class="switch"><input class="child" type="checkbox" checked><i></i></label></div>
+  <div class="line"><div><b>Entry confirmed</b><small>CHoCH / BOS and entry rules</small></div><label class="switch"><input class="child" type="checkbox" checked><i></i></label></div>
+  <div class="line"><div><b>Kill Zone session alerts</b><small>Session start / key events</small></div><label class="switch"><input class="child" type="checkbox" checked><i></i></label></div>
+  <div class="line"><div><b>Daily / weekly summary</b><small>TP / SL report</small></div><label class="switch"><input class="child" type="checkbox" checked><i></i></label></div>
+  <button id="testNotification" class="secondary">Test notification</button>
+  <p id="notificationStatus" class="hint">Test notifications require browser permission and HTTPS hosting.</p>
+ </section>
+ <section class="card">
+  <div class="head"><h2>Performance</h2><span class="muted">Recorded results only</span></div>
+  <div class="tabs"><button class="tab active" data-period="daily">Daily</button><button class="tab" data-period="weekly">Weekly</button></div>
+  <div class="stats">
+   <div class="tile"><small>Total signals</small><strong>0</strong></div>
+   <div class="tile"><small>TP hit</small><strong class="green">0</strong></div>
+   <div class="tile"><small>SL hit</small><strong class="red">0</strong></div>
+   <div class="tile"><small>Open / pending</small><strong>0</strong></div>
+  </div>
+  <p class="hint">Statistics will be calculated after real signals and their outcomes are stored. No sample wins or losses are invented.</p>
+ </section>
+ <section class="card">
+  <div class="head"><h2>Signal activity</h2><span class="muted">Engine not connected</span></div>
+  <div class="empty">No live signals yet.</div>
+ </section>
+</main>
+<footer>Educational decision-support • Demo only • No automatic orders</footer>
+<script src="app.js"></script>
+</body>
+</html>
