@@ -1,56 +1,18 @@
 <!doctype html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101827"><meta name="description" content="XAUUSD Gold Market Monitor">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="styles.css"><title>Gold Monitor</title>
-</head>
+<meta name="theme-color" content="#101827"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="styles.css"><title>Gold Monitor</title></head>
 <body>
 <header><div><small>GOLD TRADING SYSTEM</small><h1>Gold Monitor</h1></div><span id="connection" class="pill">CONNECTING</span></header>
 <main>
-<section class="price-card">
-<div class="row"><span>XAUUSD · Gold / US Dollar</span><span id="marketState" class="pill warn">CHECKING</span></div>
-<div id="price" class="price">—</div>
-<div class="row stats"><span>Bid <b id="bid">—</b></span><span>Ask <b id="ask">—</b></span><span>Spread <b id="spread">—</b></span></div>
-<div class="row muted"><span id="source">Source: —</span><span id="quoteTime">Quote: —</span></div>
-<p id="quoteNote" class="note">Checking latest market quote…</p>
-</section>
-<section class="panel">
-<div class="row"><h2>Market Candles</h2><span class="muted">Indicative feed</span></div>
-<div id="timeframes" class="tabs">
-<button data-tf="1m" class="active">1M</button><button data-tf="5m">5M</button><button data-tf="15m">15M</button><button data-tf="1h">1H</button><button data-tf="4h">4H</button><button data-tf="1d">1D</button>
-</div>
-<div class="row"><b id="candleStatus">Loading candles…</b><span id="candleCount" class="muted"></span></div>
-<div id="candles" class="candles"></div>
-<p class="muted small">Latest candles are displayed as a compact OHLC list. The currently forming candle is marked OPEN.</p>
-</section>
-<section class="panel">
-<h2>Trading Analysis</h2>
+<section class="price-card"><div class="row"><span>XAUUSD · Gold / US Dollar</span><span id="marketState" class="pill warn">CHECKING</span></div><div id="price" class="price">—</div>
+<div class="row stats"><span>Bid <b id="bid">—</b></span><span>Ask <b id="ask">—</b></span><span>Spread <b id="spread">—</b></span></div><div class="row muted"><span id="source">Source: —</span><span id="quoteTime">Quote: —</span></div><p id="quoteNote" class="note">Checking quote…</p></section>
+<section class="panel"><div class="row"><h2>Market Candles</h2><span class="muted">Indicative feed</span></div><div id="timeframes" class="tabs"><button data-tf="1m" class="active">1M</button><button data-tf="5m">5M</button><button data-tf="15m">15M</button><button data-tf="1h">1H</button><button data-tf="4h">4H</button><button data-tf="1d">1D</button></div><div class="row"><b id="candleStatus">Loading…</b><span id="candleCount" class="muted"></span></div><div id="candles" class="candles"></div></section>
+<section class="panel"><div class="row"><h2>ICT / SMC Scanner</h2><span id="engineState" class="pill warn">ANALYZING</span></div>
 <div class="grid">
-<div class="metric"><small>Daily Bias</small><b>NOT CALCULATED</b></div>
-<div class="metric"><small>ICT / SMC Signal</small><b>NOT ACTIVE</b></div>
-<div class="metric"><small>Market Structure</small><b>WAITING FOR ENGINE</b></div>
-<div class="metric"><small>Risk Status</small><b>NO TRADE</b></div>
-</div>
-<p class="note">No entry signals are generated yet. Price-feed connection is the first development stage.</p>
-</section>
-<section class="panel">
-<h2>Session Monitor · Pakistan Time</h2>
-<div class="grid">
-<div class="metric"><small>Current Session</small><b id="session">Calculating…</b></div>
-<div class="metric"><small>Pakistan Time</small><b id="pkTime">—</b></div>
-<div class="metric"><small>Asia High / Low</small><b>Awaiting session data</b></div>
-<div class="metric"><small>London / New York</small><b>Schedule module pending</b></div>
-</div>
-</section>
-<section class="panel">
-<h2>Notifications</h2>
-<label class="toggle"><input id="notify" type="checkbox"> Enable browser notifications</label>
-<button id="testNotify" class="secondary">Test notification</button>
-<p class="muted small">Push alerts while the app is closed require a push server and service-worker subscription; this switch alone does not provide background alerts.</p>
-</section>
-</main>
-<footer>Demo monitor · Not connected to a broker · No automatic orders</footer>
-<script src="app.js"></script>
-</body></html>
+<div class="metric"><small>15M Structure</small><b id="structure15">WAITING</b></div><div class="metric"><small>5M Structure</small><b id="structure5">WAITING</b></div>
+<div class="metric"><small>1M Structure</small><b id="structure1">WAITING</b></div><div class="metric"><small>Directional Bias</small><b id="bias">NEUTRAL</b></div>
+</div><h3>Detected Events</h3><div id="events" class="events">Waiting for candle analysis…</div><p class="note">Rule-based educational scanner. BOS/CHoCH uses recent swing breaks; sweep and FVG are candidate detections, not trade entries. Wait for confirmation and risk controls.</p></section>
+<section class="panel"><h2>Session Monitor · Pakistan Time</h2><div class="grid"><div class="metric"><small>Current Session</small><b id="session">—</b></div><div class="metric"><small>Pakistan Time</small><b id="pkTime">—</b></div><div class="metric"><small>Asia High / Low</small><b>Session module pending</b></div><div class="metric"><small>London / New York</small><b>Kill-zone module pending</b></div></div></section>
+<section class="panel"><h2>Notifications</h2><label class="toggle"><input id="notify" type="checkbox"> Enable browser notifications</label><button id="testNotify" class="secondary">Test notification</button><p class="muted small">Background push alerts need a push server and subscription. This switch only requests browser permission.</p></section>
+</main><footer>Demo monitor · Indicative data · No broker connection · No automatic orders</footer><script src="app.js"></script></body></html>

@@ -1,46 +1,16 @@
-const API="https://biquote.io/api";
-const $=id=>document.getElementById(id);
-let timeframe="1m";
-function fmt(n,d=2){return Number.isFinite(Number(n))?Number(n).toFixed(d):"—"}
-function timePK(){return new Intl.DateTimeFormat("en-PK",{timeZone:"Asia/Karachi",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date())}
-function setConnection(ok){$("connection").textContent=ok?"API REACHABLE":"API ERROR";$("connection").className="pill "+(ok?"good":"bad")}
-async function getJSON(url){const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
-async function loadQuote(){
- try{
-  const q=await getJSON(`${API}/XAUUSD`);
-  const age=Number(q.quoteAgeSeconds||0), stale=Boolean(q.stale)||age>300||q.marketState==="closed";
-  $("price").textContent=fmt(q.mid??((Number(q.bid)+Number(q.ask))/2),2);
-  $("bid").textContent=fmt(q.bid,2);$("ask").textContent=fmt(q.ask,2);$("spread").textContent=fmt(q.spread,3);
-  $("source").textContent="Source: "+(q.source||"Unknown");
-  $("quoteTime").textContent="Quote: "+(q.timestamp?new Date(q.timestamp).toLocaleString():"Unknown");
-  $("marketState").textContent=stale?"MARKET CLOSED / STALE":"LIVE QUOTE";
-  $("marketState").className="pill "+(stale?"warn":"good");
-  $("quoteNote").textContent=stale?`Last known price only. Quote age: ${Math.floor(age/3600)}h ${Math.floor((age%3600)/60)}m. Live trading signals are disabled until a fresh quote arrives.`:"Fresh quote received. This is an indicative third-party feed, not your Exness execution price.";
-  setConnection(true);
- }catch(e){setConnection(false);$("marketState").textContent="NO FRESH DATA";$("marketState").className="pill bad";$("quoteNote").textContent="Could not retrieve quote: "+e.message+". No trading signal will be generated."}
-}
-async function loadCandles(){
- $("candleStatus").textContent="Loading "+timeframe+" candles…";
- try{
-  const data=await getJSON(`${API}/XAUUSD/ohlc?interval=${timeframe}&limit=12`);
-  const bars=Array.isArray(data.bars)?data.bars:[];
-  $("candleCount").textContent=bars.length+" bars";
-  if(!bars.length){$("candles").textContent="No candle data available.";return}
-  $("candles").innerHTML='<div class="candle head"><span>Time UTC</span><span>Open</span><span>High</span><span>Low</span><span>Close</span></div>'+bars.slice().reverse().map(b=>{
-   const cls=Number(b.close)>=Number(b.open)?"up":"down";
-   const t=b.openTime?new Date(b.openTime).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"—";
-   return `<div class="candle ${cls}"><span>${t}${b.isOpen?" OPEN":""}</span><span>${fmt(b.open)}</span><span>${fmt(b.high)}</span><span>${fmt(b.low)}</span><span>${fmt(b.close)}</span></div>`
-  }).join("");
-  $("candleStatus").textContent="Candles loaded · "+timeframe.toUpperCase();
- }catch(e){$("candleStatus").textContent="Candle feed unavailable";$("candles").textContent=e.message}
-}
-$("timeframes").addEventListener("click",e=>{const b=e.target.closest("button[data-tf]");if(!b)return;timeframe=b.dataset.tf;document.querySelectorAll("[data-tf]").forEach(x=>x.classList.toggle("active",x===b));loadCandles()});
-function updateClock(){
- $("pkTime").textContent=timePK();
- const h=Number(new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Karachi",hour:"2-digit",hourCycle:"h23"}).format(new Date()));
- $("session").textContent=h>=5&&h<13?"Asia":h>=13&&h<18?"London (approx.)":h>=18&&h<22?"New York (approx.)":"Off-session";
-}
-$("notify").addEventListener("change",async e=>{if(e.target.checked&&"Notification"in window){const p=await Notification.requestPermission();if(p!=="granted")e.target.checked=false;}});
-$("testNotify").addEventListener("click",()=>{if("Notification"in window&&Notification.permission==="granted")new Notification("Gold Monitor",{body:"Test notification received."});else alert("Enable notifications first and allow browser permission.")});
-if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-loadQuote();loadCandles();updateClock();setInterval(loadQuote,30000);setInterval(updateClock,1000);
+const API="https://biquote.io/api";const $=id=>document.getElementById(id);let timeframe="1m";let datasets={};
+const fmt=(n,d=2)=>Number.isFinite(Number(n))?Number(n).toFixed(d):"—";
+async function getJSON(url){const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw Error("HTTP "+r.status);return r.json()}
+function normalizeBars(x){let a=Array.isArray(x)?x:(x?.bars||x?.data||x?.candles||[]);return a.map(b=>({open:Number(b.open),high:Number(b.high),low:Number(b.low),close:Number(b.close),time:b.openTime||b.time||b.timestamp,isOpen:!!b.isOpen})).filter(b=>[b.open,b.high,b.low,b.close].every(Number.isFinite))}
+async function loadQuote(){try{const q=await getJSON(API+"/XAUUSD");const age=Number(q.quoteAgeSeconds||0),stale=!!q.stale||age>300||q.marketState==="closed";$("price").textContent=fmt(q.mid??((+q.bid + +q.ask)/2));$("bid").textContent=fmt(q.bid);$("ask").textContent=fmt(q.ask);$("spread").textContent=fmt(q.spread,3);$("source").textContent="Source: "+(q.source||"Unknown");$("quoteTime").textContent="Quote: "+(q.timestamp?new Date(q.timestamp).toLocaleString():"Unknown");$("marketState").textContent=stale?"MARKET CLOSED / STALE":"LIVE QUOTE";$("marketState").className="pill "+(stale?"warn":"good");$("quoteNote").textContent=stale?`Last known quote only (${Math.floor(age/3600)}h old). No live entry signals.`:"Fresh indicative quote; not Exness execution price.";$("connection").textContent="API REACHABLE";$("connection").className="pill good"}catch(e){$("connection").textContent="API ERROR";$("connection").className="pill bad";$("quoteNote").textContent="Quote unavailable. Signals disabled."}}
+async function fetchTF(tf){const j=await getJSON(`${API}/XAUUSD/ohlc?interval=${tf}&limit=100`);return normalizeBars(j)}
+async function loadTF(tf){$("candleStatus").textContent="Loading "+tf+"…";try{const bars=await fetchTF(tf);datasets[tf]=bars;renderCandles(bars);$("candleStatus").textContent=bars.length?tf.toUpperCase()+" candles loaded":"No candle data";}catch(e){$("candleStatus").textContent="Feed unavailable";$("candles").textContent=e.message}}
+function renderCandles(bars){$("candleCount").textContent=bars.length+" bars";$("candles").innerHTML='<div class="candle head"><span>Time</span><span>Open</span><span>High</span><span>Low</span><span>Close</span></div>'+bars.slice(-12).reverse().map(b=>`<div class="candle ${b.close>=b.open?"up":"down"}"><span>${b.time?new Date(b.time).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"—"}</span><span>${fmt(b.open)}</span><span>${fmt(b.high)}</span><span>${fmt(b.low)}</span><span>${fmt(b.close)}</span></div>`).join("")}
+function analyze(bars){if(!bars||bars.length<12)return {trend:"INSUFFICIENT DATA",events:[]};const s=bars.slice(-60),p=s.slice(0,-1),last=s[s.length-1],window=5;let highs=[],lows=[];for(let i=2;i<p.length-2;i++){if(p[i].high>Math.max(p[i-1].high,p[i-2].high,p[i+1].high,p[i+2].high))highs.push({i,v:p[i].high});if(p[i].low<Math.min(p[i-1].low,p[i-2].low,p[i+1].low,p[i+2].low))lows.push({i,v:p[i].low})}let ev=[],trend="RANGE";let sh=highs.at(-1),sl=lows.at(-1);if(sh&&last.close>sh.v){ev.push({name:"Bullish BOS candidate",side:"bull",detail:"Close broke recent swing high"});trend="BULLISH"}if(sl&&last.close<sl.v){ev.push({name:"Bearish BOS candidate",side:"bear",detail:"Close broke recent swing low"});trend="BEARISH"}if(sh&&last.high>sh.v&&last.close<sh.v)ev.push({name:"Buy-side liquidity sweep",side:"bear",detail:"High pierced swing high; close returned below"});if(sl&&last.low<sl.v&&last.close>sl.v)ev.push({name:"Sell-side liquidity sweep",side:"bull",detail:"Low pierced swing low; close returned above"});if(sh&&sl&&last.close>sh.v&&last.close>last.open)ev.push({name:"Bullish structure shift candidate",side:"bull",detail:"Upside swing break; prior trend context required"});if(sh&&sl&&last.close<sl.v&&last.close<last.open)ev.push({name:"Bearish structure shift candidate",side:"bear",detail:"Downside swing break; prior trend context required"});const a=s.slice(-3);if(a.length===3){if(a[0].high<a[2].low)ev.push({name:"Bullish FVG candidate",side:"bull",detail:`Gap ${fmt(a[0].high)}–${fmt(a[2].low)}`});if(a[0].low>a[2].high)ev.push({name:"Bearish FVG candidate",side:"bear",detail:`Gap ${fmt(a[2].high)}–${fmt(a[0].low)}`})}return {trend,events:ev.slice(0,8)}}
+function paintAnalysis(){const mapping=[["15m","structure15"],["5m","structure5"],["1m","structure1"]],all=[];for(const [tf,id] of mapping){const r=analyze(datasets[tf]);$(id).textContent=r.trend;all.push(...r.events.map(e=>({...e,tf:tf.toUpperCase()})))}const up=all.filter(x=>x.side==="bull").length,dn=all.filter(x=>x.side==="bear").length;const bias=up>dn?"BULLISH (WEAK)":dn>up?"BEARISH (WEAK)":"NEUTRAL";$("bias").textContent=bias;$("engineState").textContent="RULE SCAN";$("engineState").className="pill good";$("events").innerHTML=all.length?all.map(e=>`<div class="event"><span class="${e.side}"><b>${e.name}</b><br><small>${e.detail}</small></span><b>${e.tf}</b></div>`).join(""):'<div class="event neutral">No candidate events detected in latest candles.</div>'}
+async function loadEngine(){for(const tf of ["15m","5m","1m"]){try{datasets[tf]=await fetchTF(tf)}catch(e){datasets[tf]=[]}}paintAnalysis()}
+$("timeframes").addEventListener("click",e=>{const b=e.target.closest("[data-tf]");if(!b)return;timeframe=b.dataset.tf;document.querySelectorAll("[data-tf]").forEach(x=>x.classList.toggle("active",x===b));loadTF(timeframe)});
+function clock(){const now=new Date();$("pkTime").textContent=new Intl.DateTimeFormat("en-PK",{timeZone:"Asia/Karachi",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(now);const h=+new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Karachi",hour:"2-digit",hourCycle:"h23"}).format(now);$("session").textContent=h>=5&&h<13?"Asia":h>=13&&h<18?"London approx.":h>=18&&h<22?"New York approx.":"Off-session"}
+$("notify").addEventListener("change",async e=>{if(e.target.checked&&"Notification"in window&&await Notification.requestPermission()!=="granted")e.target.checked=false});$("testNotify").onclick=()=>{if("Notification"in window&&Notification.permission==="granted")new Notification("Gold Monitor",{body:"Test notification"});else alert("Enable notifications and allow permission first.")};
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+loadQuote();loadTF("1m");loadEngine();clock();setInterval(loadQuote,30000);setInterval(loadEngine,60000);setInterval(clock,1000);
